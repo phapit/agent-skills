@@ -35,17 +35,17 @@ Trước khi sử dụng Router, bạn có thể cài đặt nhanh các CLI củ
 
 ### 1. Antigravity (`agy`)
 ```bash
-curl -fsSL https://antigravity.google/cli/install.sh | bash
+# Tải và cài theo hướng dẫn chính thức tại https://antigravity.google
 ```
 
 ### 2. Claude Code (`claude`)
 ```bash
-curl -fsSL https://claude.ai/install.sh | bash
+npm install -g @anthropic-ai/claude-code
 ```
 
 ### 3. Codex CLI (`codex`)
 ```bash
-curl -fsSL https://chatgpt.com/codex/install.sh | sh
+npm install -g @openai/codex
 ```
 
 ---
@@ -177,7 +177,7 @@ Người dùng có thể tự cấu hình thứ tự fallback theo nhu cầu:
 ## Chế độ AI Supervisor & Quality Gate (Phương án A + B)
 
 Thay vì chỉ điều khiển bằng code Python cứng nhắc, bạn có thể chỉ định một **AI Model đóng vai trò Supervisor (Tech Lead)**:
-- **Phương án A (Terminal Control):** Giám sát trực tiếp các terminal tmux của Worker (`agy_worker`, `codex_worker`, `claude_worker`), đọc màn hình terminal và gửi phím xác nhận khi Worker gặp prompt `[y/N]`.
+- **Phương án A (Terminal Control):** Giám sát trực tiếp các terminal tmux của Worker (`agy_worker`, `codex_worker`, `claude_worker`), đọc màn hình terminal; khi Worker hỏi `[y/N]` thì hỏi người dùng, chỉ tự trả lời với thao tác chỉ đọc.
 - **Phương án B (Quality Gate):** Nghiệm thu độc lập sau khi Worker hoàn tất — tự động kiểm tra `git diff` và chạy test suite (`pytest`, `npm test`...) để đảm bảo chất lượng code trước khi bàn giao.
 
 ```bash

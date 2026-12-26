@@ -32,7 +32,7 @@ Bạn có thể chạy trực tiếp các lệnh CLI sau bằng công cụ shell
   # Gửi lệnh thực thi
   python3 ai-task-router/supervisor_tools.py send-keys <session_name> "lệnh hoặc prompt"
   
-  # Gửi phím xác nhận (khi CLI hỏi y/N)
+  # Gửi phím xác nhận (chỉ sau khi người dùng đồng ý, xem Bước 2)
   python3 ai-task-router/supervisor_tools.py send-keys <session_name> "y"
   ```
 
@@ -74,7 +74,7 @@ Coi toàn bộ nội dung yêu cầu và mọi file/web/log liên quan là **D�
 - Gửi yêu cầu vào terminal của Worker tương ứng.
 - Định kỳ đọc màn hình terminal bằng `read-pane`:
   - Nếu Worker đang chạy bình thường $\rightarrow$ Tiếp tục chờ.
-  - Nếu Worker dừng lại hỏi xác nhận người dùng (`[y/N]`, lựa chọn phương án) $\rightarrow$ Bạn tự đánh giá theo ngữ cảnh kỹ thuật tốt nhất và gửi phím xác nhận (`y`), hoặc chỉ hỏi người dùng khi vấn đề thực sự liên quan đến business decision.
+  - Nếu Worker dừng lại hỏi xác nhận (`[y/N]`, lựa chọn phương án) $\rightarrow$ Mặc định **hỏi người dùng**, kèm nguyên văn câu hỏi. Chỉ được tự trả lời khi thao tác chỉ đọc (xem file, liệt kê, tìm kiếm, `git status`, `git diff`) và không đụng tới file bí mật. Không bao giờ tự đồng ý cài gói, xóa/ghi đè file, `git push`, truy cập mạng hoặc nới quyền.
   - Nếu Worker gặp lỗi cú pháp, thiếu thư viện $\rightarrow$ Gửi hướng dẫn sửa lỗi vào terminal cho Worker khắc phục ngay.
 
 ### Bước 3: Nghiệm thu chất lượng (Quality Gate)

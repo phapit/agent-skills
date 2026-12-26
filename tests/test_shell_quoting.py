@@ -53,8 +53,9 @@ def test_sec_06_wrap_agy_profile_cmd_adversarial(tmp_path, monkeypatch):
     capture_log = str(tmp_path / "captured_args.json")
     _setup_fake_tools(fake_bin, capture_log)
 
+    # Đặt PATH cho cả tiến trình test: wrap_agy_profile_cmd dò công cụ bằng shutil.which
+    monkeypatch.setenv("PATH", f"{fake_bin}:{os.environ.get('PATH', '')}")
     env = os.environ.copy()
-    env["PATH"] = f"{fake_bin}:{env.get('PATH', '')}"
     env["CAPTURE_LOG_FILE"] = capture_log
 
     adversarial_args = [
@@ -128,12 +129,14 @@ def test_sec_17_profile_path_with_special_characters(tmp_path, monkeypatch):
     capture_log = str(tmp_path / "captured_args_sec17.json")
     _setup_fake_tools(fake_bin, capture_log)
 
+    # Đặt PATH cho cả tiến trình test: wrap_agy_profile_cmd dò công cụ bằng shutil.which
+    monkeypatch.setenv("PATH", f"{fake_bin}:{os.environ.get('PATH', '')}")
     env = os.environ.copy()
-    env["PATH"] = f"{fake_bin}:{env.get('PATH', '')}"
     env["CAPTURE_LOG_FILE"] = capture_log
 
     cmd_args = ["agy", "arg1", "$(touch PWNED)", "hello world"]
     wrapped = profile_manager.wrap_agy_profile_cmd(cmd_args, "worker_special")
+    assert wrapped[0] == "dbus-run-session"
 
     proc = subprocess.run(wrapped, cwd=str(tmp_path), env=env, timeout=10)
     assert proc.returncode == 0

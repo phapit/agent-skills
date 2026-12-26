@@ -149,3 +149,10 @@ def test_sec_19_timeout_and_unbalanced_quotes(tmp_path, monkeypatch):
     assert res_unclosed["passed"] is False
     assert res_unclosed["exit_code"] != 0
     assert res_unclosed["stderr"] != ""
+
+
+def test_cli_run_tests_does_not_use_shell(tmp_path):
+    """Lệnh truyền qua `run-tests` không được qua shell: toán tử nối lệnh không có hiệu lực."""
+    marker = tmp_path / "pwned"
+    supervisor_tools.run_verification_tests(f"echo ok && touch {marker}", cwd=str(tmp_path), allow_shell=False)
+    assert not marker.exists()
