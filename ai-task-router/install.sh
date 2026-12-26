@@ -45,13 +45,13 @@ for cmd in python3 agy claude codex tmux; do
   else
     case "$cmd" in
       agy)
-        echo "  [✗] agy: Chưa cài đặt -> Cài đặt nhanh: curl -fsSL https://antigravity.google/cli/install.sh | bash"
+        echo "  [✗] agy: Chưa cài đặt -> Cách cài: xem hướng dẫn chính thức tại https://antigravity.google"
         ;;
       claude)
-        echo "  [✗] claude: Chưa cài đặt -> Cài đặt nhanh: curl -fsSL https://claude.ai/install.sh | bash"
+        echo "  [✗] claude: Chưa cài đặt -> Cách cài: npm install -g @anthropic-ai/claude-code"
         ;;
       codex)
-        echo "  [✗] codex: Chưa cài đặt -> Cài đặt nhanh: curl -fsSL https://chatgpt.com/codex/install.sh | sh"
+        echo "  [✗] codex: Chưa cài đặt -> Cách cài: npm install -g @openai/codex"
         ;;
       *)
         echo "  [✗] $cmd: Chưa cài đặt / không có trên PATH"

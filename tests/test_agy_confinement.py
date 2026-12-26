@@ -10,7 +10,7 @@ def test_sec_23_agy_permission_mode_matrix(monkeypatch):
     SEC-23: Kiểm thử agy_permission_mode với các cấu hình và môi trường khác nhau:
     - Mặc định: 'bwrap' (khi có binary bwrap trên PATH).
     - Cấu hình 'sandbox', 'skip', hoặc giá trị lạ (-> 'sandbox').
-    - Thiếu binary bwrap -> tự lùi về 'sandbox'.
+    - Thiếu binary bwrap khi để mặc định -> 'blocked' (tắt worker).
     - SETTINGS_DATA['antigravity'] không phải dict -> an toàn, không ném ngoại lệ.
     """
     # 1. Mặc định có bwrap
@@ -29,15 +29,25 @@ def test_sec_23_agy_permission_mode_matrix(monkeypatch):
     monkeypatch.setattr(classify_and_split_task, "SETTINGS_DATA", {"antigravity": {"permission_mode": "unknown_value"}})
     assert classify_and_split_task.agy_permission_mode() == "sandbox"
 
-    # 4. Thiếu bwrap binary -> tự lùi về sandbox
+    # 4. Thiếu bwrap binary -> blocked
     monkeypatch.setattr(shutil, "which", lambda cmd: None)
     monkeypatch.setattr(classify_and_split_task, "SETTINGS_DATA", {"antigravity": {"permission_mode": "bwrap"}})
-    assert classify_and_split_task.agy_permission_mode() == "sandbox"
+    assert classify_and_split_task.agy_permission_mode() == "blocked"
+    assert "--dangerously-skip-permissions" not in classify_and_split_task.agy_permission_args()
+    agents = {"antigravity": True, "claude": True}
+    classify_and_split_task.apply_agy_platform_guard(agents)
+    assert agents == {"antigravity": False, "claude": True}
+
+    # Chủ động chọn sandbox thì worker vẫn bật
+    monkeypatch.setattr(classify_and_split_task, "SETTINGS_DATA", {"antigravity": {"permission_mode": "sandbox"}})
+    agents = {"antigravity": True}
+    classify_and_split_task.apply_agy_platform_guard(agents)
+    assert agents == {"antigravity": True}
 
     # 5. SETTINGS_DATA['antigravity'] không phải dict (None, string, int)
     for bad_conf in [None, "invalid_string", 123, []]:
         monkeypatch.setattr(classify_and_split_task, "SETTINGS_DATA", {"antigravity": bad_conf})
-        assert classify_and_split_task.agy_permission_mode() in ("bwrap", "sandbox")
+        assert classify_and_split_task.agy_permission_mode() in ("bwrap", "blocked")
 
 
 def test_sec_24_agy_permission_args(monkeypatch):

@@ -22,18 +22,18 @@ Skill này cung cấp cơ chế **Multi-Agent Orchestration** điều phối cô
 
 ## 1. Cài đặt nhanh 3 Model AI CLI (Linux & macOS)
 
-Nếu môi trường chưa có sẵn các CLI, hãy cài đặt nhanh qua các lệnh terminal:
+**Agent không tự cài CLI**: nếu thiếu, báo người dùng và để họ tự cài theo hướng dẫn dưới đây.
 - **Antigravity (`agy`)**:
   ```bash
-  curl -fsSL https://antigravity.google/cli/install.sh | bash
+  # Tải và cài theo hướng dẫn chính thức tại https://antigravity.google
   ```
 - **Claude Code (`claude`)**:
   ```bash
-  curl -fsSL https://claude.ai/install.sh | bash
+  npm install -g @anthropic-ai/claude-code
   ```
 - **Codex CLI (`codex`)**:
   ```bash
-  curl -fsSL https://chatgpt.com/codex/install.sh | sh
+  npm install -g @openai/codex
   ```
 
 ---
@@ -153,7 +153,7 @@ Người dùng có thể chỉ định một AI Model làm Tech Lead giám sát 
 ```bash
 python3 <path_to_skill>/classify_and_split_task.py --supervisor claude "<yêu cầu...>"
 ```
-- **Phương án A (Terminal Control):** Giám sát pane tmux, gỡ kẹt khi worker gặp prompt `[y/N]` bằng `supervisor_tools.py`.
+- **Phương án A (Terminal Control):** Giám sát pane tmux, đọc pane bằng `supervisor_tools.py`; khi worker hỏi `[y/N]` thì hỏi người dùng, chỉ tự trả lời với thao tác chỉ đọc.
 - **Phương án C (Quality Gate):** Tự động đối chiếu `git diff` và chạy test suite độc lập trước khi bàn giao.
 - **AI Planner (tách & chia task):** Khi Supervisor bật, Model AI trong profile supervisor sẽ tách yêu cầu thành sub-task và gán agent, thay cho keyword cứng. Planner chạy headless, không công cụ, không lưu session. Nếu profile chưa đăng nhập, CLI không có, quá `planner_timeout_sec` hoặc trả kế hoạch sai định dạng, router tự rơi về phân loại keyword. Tắt bằng `--no-ai-planner` hoặc `"ai_planner": false`; xem trước kế hoạch bằng `--dry-run`; `--supervisor-profile default` dùng tài khoản hiện tại của máy.
 - Quy tắc điều phối đầy đủ: xem file [`SUPERVISOR_SYSTEM_PROMPT.md`](SUPERVISOR_SYSTEM_PROMPT.md).

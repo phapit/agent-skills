@@ -184,8 +184,7 @@ def agy_permission_mode() -> str:
     raw = SETTINGS_DATA.get("antigravity", {})
     mode = str(raw.get("permission_mode", "bwrap")).lower() if isinstance(raw, dict) else "bwrap"
     if mode == "bwrap" and not shutil.which("bwrap"):
-        print("[Router CẢNH BÁO] Không có 'bwrap' -> dùng chế độ 'sandbox' của agy (shell chỉ-đọc).")
-        return "sandbox"
+        return "blocked"
     return mode if mode in ("bwrap", "sandbox", "skip") else "sandbox"
 
 
@@ -197,8 +196,12 @@ def agy_permission_args() -> list[str]:
       toàn quyền trong workspace, phần còn lại của máy chỉ-đọc, thư mục bí mật bị che.
     - "sandbox": --sandbox --dangerously-skip-permissions (shell chỉ-đọc hoàn toàn, chỉ tool sửa file ghi được).
     - "skip": --dangerously-skip-permissions không ranh giới - chỉ bật khi người dùng chủ động.
+    Máy không có bwrap mà để mặc định -> "blocked": worker Antigravity bị tắt (xem apply_agy_platform_guard).
     """
-    if agy_permission_mode() == "sandbox":
+    mode = agy_permission_mode()
+    if mode == "blocked":
+        return ["--sandbox"]  # phòng thủ: không bao giờ cấp skip-permissions khi không có ranh giới
+    if mode == "sandbox":
         return ["--sandbox", "--dangerously-skip-permissions"]
     return ["--dangerously-skip-permissions"]
 
@@ -210,6 +213,14 @@ _BWRAP_WORKSPACE_RO = (".git/hooks", ".git/config", ".vscode", ".idea", ".husky"
 _BWRAP_AGY_CONFIG_RO = (".gemini/settings.json", ".gemini/antigravity-cli/settings.json")
 # Socket Unix cho phép "thoát" sandbox dù hệ thống ro-bind (connect() không bị chặn bởi ro).
 _BWRAP_SOCKETS_MASK_FILES = ("/run/docker.sock", "/var/run/docker.sock", "/run/containerd/containerd.sock")
+
+
+def apply_agy_platform_guard(enabled_agents: dict[str, bool]) -> None:
+    """Tắt worker Antigravity khi không có bwrap và người dùng chưa chủ động chọn 'sandbox'/'skip'."""
+    if enabled_agents.get("antigravity") and agy_permission_mode() == "blocked":
+        enabled_agents["antigravity"] = False
+        print("[Router CẢNH BÁO] Không có 'bwrap' -> tắt worker Antigravity. Nếu chấp nhận rủi ro, đặt "
+              'antigravity.permission_mode = "sandbox" trong ~/.agents/settings.json.')
 
 
 def confine_agy_cmd(cmd_args: list[str], cwd: str | None, env: dict | None) -> list[str]:
@@ -1116,7 +1127,7 @@ async def print_quota_status(
                 print(f"        -> Để tách biệt, chạy: python3 ai-task-router/profile_manager.py login antigravity <worker>")
     else:
         print("    Không đọc được / CLI 'agy' chưa sẵn sàng.")
-        print("    -> Cài đặt nhanh: curl -fsSL https://antigravity.google/cli/install.sh | bash")
+        print("    -> Cách cài: xem hướng dẫn chính thức tại https://antigravity.google")
 
     print("[2] Claude Code (Current session):")
     if not enabled_agents.get("claude", True):
@@ -1127,7 +1138,7 @@ async def print_quota_status(
         print("    Sẵn sàng (Ready) - CLI không trả về % quota ở chế độ --print.")
     else:
         print("    Không đọc được / CLI 'claude' chưa sẵn sàng.")
-        print("    -> Cài đặt nhanh: curl -fsSL https://claude.ai/install.sh | bash")
+        print("    -> Cách cài: npm install -g @anthropic-ai/claude-code")
 
     print("[3] Codex CLI:")
     if not enabled_agents.get("codex", True):
@@ -1136,7 +1147,7 @@ async def print_quota_status(
         print(f"    {codex_status['version']} - Sẵn sàng ({codex_status['status']})")
     else:
         print("    Không tìm thấy lệnh 'codex' trên PATH.")
-        print("    -> Cài đặt nhanh: curl -fsSL https://chatgpt.com/codex/install.sh | sh")
+        print("    -> Cách cài: npm install -g @openai/codex")
 
     print("-" * 55)
     print("TRẠNG THÁI KÍCH HOẠT & THỨ TỰ FALLBACK:")
@@ -1870,6 +1881,8 @@ def main() -> None:
         enabled_agents["codex"] = False
     if args.disable_claude:
         enabled_agents["claude"] = False
+
+    apply_agy_platform_guard(enabled_agents)
 
     # Kiểm tra phải có ít nhất 1 agent đang bật
     active_agents = [k for k, v in enabled_agents.items() if v]

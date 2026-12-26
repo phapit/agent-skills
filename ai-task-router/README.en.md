@@ -35,17 +35,17 @@ Before using the Router, you can quickly install the 3 AI Model CLIs using the t
 
 ### 1. Antigravity (`agy`)
 ```bash
-curl -fsSL https://antigravity.google/cli/install.sh | bash
+# Download and install by following the official instructions at https://antigravity.google
 ```
 
 ### 2. Claude Code (`claude`)
 ```bash
-curl -fsSL https://claude.ai/install.sh | bash
+npm install -g @anthropic-ai/claude-code
 ```
 
 ### 3. Codex CLI (`codex`)
 ```bash
-curl -fsSL https://chatgpt.com/codex/install.sh | sh
+npm install -g @openai/codex
 ```
 
 ---

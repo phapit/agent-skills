@@ -148,13 +148,13 @@ def detect_test_command(cwd: str = ".") -> str | None:
     return None
 
 
-def run_verification_tests(test_command: str = "auto", cwd: str = ".", trust_repo_scripts: bool = False) -> dict:
+def run_verification_tests(test_command: str = "auto", cwd: str = ".", trust_repo_scripts: bool = False, allow_shell: bool = True) -> dict:
     """
     Chạy bộ test kiểm thử độc lập do Supervisor kích hoạt.
     Worker báo xong không có nghĩa là code chạy đúng -> Supervisor bắt buộc phải test lại.
     """
     cmd_to_run = test_command
-    use_shell = True  # lệnh do người dùng/settings.json tin cậy chỉ định: cho phép &&, pipe...
+    use_shell = allow_shell  # chỉ lệnh từ settings.json được chạy qua shell (&&, pipe...)
     if test_command in ("auto", "", None):
         detected = detect_test_command(cwd)
         if not detected:
@@ -259,7 +259,7 @@ def main() -> None:
     # run-tests
     test_p = subparsers.add_parser("run-tests", help="Chạy kiểm thử độc lập")
     test_p.add_argument("--trust-repo-scripts", action="store_true", help="Cho phép chạy npm test tự phát hiện (script do repo định nghĩa)")
-    test_p.add_argument("cmd", nargs="?", default="auto", help="Lệnh test (mặc định: auto)")
+    test_p.add_argument("cmd", nargs="?", default="auto", help="Lệnh test, chạy không qua shell (mặc định: auto)")
 
     # reports
     subparsers.add_parser("reports", help="Đọc danh sách báo cáo bàn giao trong .ai_router_reports/")
@@ -278,7 +278,7 @@ def main() -> None:
         diff = inspect_git_diff()
         print(json.dumps(diff, indent=2, ensure_ascii=False))
     elif args.action == "run-tests":
-        res = run_verification_tests(args.cmd, trust_repo_scripts=args.trust_repo_scripts)
+        res = run_verification_tests(args.cmd, trust_repo_scripts=args.trust_repo_scripts, allow_shell=False)
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif args.action == "reports":
         reps = read_handoff_reports()

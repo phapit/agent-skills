@@ -7,6 +7,7 @@
    - Khóa chỉ-đọc các điểm cài "persistence" trong workspace: `.git/hooks`, `.git/config`, `.vscode`, `.idea`, `.husky`, `.envrc`, và `settings.json` của agy.
    - Gỡ biến môi trường `SSH_AUTH_SOCK`, `DBUS_SESSION_BUS_ADDRESS`, `GPG_AGENT_INFO`, `XDG_RUNTIME_DIR`.
    - Chế độ thay thế: `sandbox` (shell chỉ-đọc hoàn toàn), `skip` (không ranh giới, chỉ dùng khi chủ động chấp nhận).
+   - Máy không có `bwrap` (ví dụ macOS): worker Antigravity bị **tắt** cho tới khi người dùng chủ động đặt `permission_mode` là `sandbox` hoặc `skip`.
 2. **Quét prompt injection trước khi chạy** (`injection_guard.py` + trường `security_findings` của planner): hiển thị loại, mức độ, ảnh hưởng; người dùng quyết định (`--injection-action`).
 3. **Ràng buộc trong prompt worker** - lớp phụ, không thay thế lớp 1.
 4. **Vai trò kiểm thử (read-only với mã nguồn):** worker `test` chạy với workspace `ro-bind` (Antigravity) và bị đối chiếu ảnh chụp file trước/sau (mọi worker); Claude/Codex chỉ phát hiện được sau khi xong.
